@@ -45,6 +45,7 @@ const CatalogoProvider = ({ children }) => {
     return {
       ...catalogo,
       obtenerPelicula: (id) => catalogo.peliculas.find((pelicula) => pelicula.id === id),
+      obtenerIdDePelicula: (peliculaId) => catalogo.peliculas.find((pelicula) => pelicula.peliculaId === peliculaId)?.id,
       recargar: reintentar,
     }
   }, [catalogo, reintentar])
