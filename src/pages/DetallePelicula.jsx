@@ -4,7 +4,6 @@ import { Badge, Button, Col, Container, Ratio, Row } from 'react-bootstrap'
 import TrailerYoutube from '../components/peliculas/TrailerYoutube.jsx'
 import Seo from '../components/seo/Seo.jsx'
 import { ESTADO_EN_CARTELERA } from '../datos/estados.js'
-import { repartoPorPelicula } from '../datos/reparto.js'
 import { rutaFunciones } from '../datos/rutas.js'
 import { pedirFunciones } from '../servicios/funciones.js'
 import { useCatalogo } from '../hooks/useCatalogo.js'
@@ -40,7 +39,7 @@ const DetallePelicula = () => {
 
   if (pelicula === undefined) return <NoEncontrada />
 
-  const reparto = repartoPorPelicula[idPelicula]
+  const { reparto } = pelicula
   const noTieneFunciones = funciones !== null && funciones.length === 0
   const fichaTecnica = [
     { etiqueta: 'Director', valor: pelicula.director ?? TEXTO_POR_CONFIRMAR },
@@ -102,7 +101,7 @@ const DetallePelicula = () => {
           ))}
         </dl>
       </section>
-      {reparto && (
+      {reparto.length > 0 && (
         <section className="mb-5" aria-labelledby="titulo-reparto">
           <h2 id="titulo-reparto" className="mb-3">
             Reparto principal
@@ -111,7 +110,13 @@ const DetallePelicula = () => {
             {reparto.map((actor) => (
               <Col key={actor.nombre} className="text-center">
                 <Ratio aspectRatio="1x1">
-                  <img className="rounded-circle object-fit-cover" src={actor.foto} alt="" />
+                  {actor.foto ? (
+                    <img className="rounded-circle object-fit-cover" src={actor.foto} alt="" />
+                  ) : (
+                    <div className="rounded-circle bg-secondary d-flex align-items-center justify-content-center fs-1" aria-hidden="true">
+                      {actor.nombre.charAt(0)}
+                    </div>
+                  )}
                 </Ratio>
                 <p className="mt-2 mb-0 small">{actor.nombre}</p>
               </Col>

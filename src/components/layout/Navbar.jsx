@@ -62,7 +62,7 @@ const Navbar = ({ cantidadEnCarrito, idPeliculaEnJuego, butacasElegidas, alCompr
             <img src={pochoclinMini} alt="" width="40" height="40" />
             Cine Tucumán
           </NavbarBootstrap.Brand>
-          <NavbarBootstrap.Toggle aria-controls="navbarMain" aria-label="Abrir menú de navegación" />
+          <NavbarBootstrap.Toggle aria-controls="navbarMain" label="Abrir menú de navegación" />
           <NavbarBootstrap.Collapse id="navbarMain">
             <Nav className="me-xl-auto mb-2 mb-xl-0">
               {enlacesNavbar.map((enlace) => (

@@ -29,7 +29,7 @@ Hoy el sitio permite:
 
 - **Inicio:** portada con la película principal, películas destacadas, próximos estrenos y cines de Tucumán.
 - **Cartelera** (`/peliculas`): las películas de la base de datos (20 de ejemplo), con buscador por título (sin importar acentos ni mayúsculas) y filtro por estado (en cartelera o próximamente).
-- **Ficha de cada película** (`/peliculas/:idPelicula`, con el `slug` de la película): sinopsis, ficha técnica, reparto y tráiler, que se carga recién al tocar «Reproducir tráiler». Donde falta un dato se muestra «Por confirmar».
+- **Ficha de cada película** (`/peliculas/:idPelicula`, con el `slug` de la película): sinopsis, ficha técnica, reparto (con las fotos que sirve el backend; si la película no tiene reparto cargado, la sección no aparece) y tráiler, que se carga recién al tocar «Reproducir tráiler». Donde falta un dato se muestra «Por confirmar».
 - **Funciones** (`/funciones?pelicula=…`): las próximas funciones de la película que hay en la base de datos, con su sucursal, su sala y su precio, y filtros por fecha y formato. Las funciones agotadas o que ya empezaron se marcan y no se pueden comprar.
 - **Butacas** (`/butacas/:idFuncion`): mapa de la sala con las butacas que el servidor ya vendió (marcadas con ×), hasta 6 butacas por compra, butacas accesibles y confirmación antes de salir si ya se eligieron. Si la función no existe se muestra la página «no encontrada».
 - **Candy Bar** (`/candybar`): los productos activos de la base de datos, en un paso opcional entre las butacas y el carrito, con hasta 10 unidades por producto.
@@ -111,7 +111,7 @@ VITE_IMAGES_URL=https://image.tmdb.org/t/p/w342
 
 ```
 src/
-  assets/       Imágenes: fotos del reparto y la mascota (los pósters y las fotos de sucursales las sirve el backend)
+  assets/       Imágenes: la mascota y la marca (los pósters, las fotos de sucursales y las del reparto las sirve el backend)
   components/   Piezas reutilizables, agrupadas por tema (admin, butacas, carrito, sesión…)
   contextos/    Contextos de React (el catálogo y la sesión)
   datos/        Información fija: rutas y textos
@@ -130,7 +130,7 @@ El panel de administración usa un único servicio genérico (`servicios/admin.j
 
 - **Título y descripción únicos por página.** El componente `Seo` escribe `<title>` y `<meta name="description">`, y cambian al navegar. Por eso `index.html` no tiene una descripción fija: quedaría duplicada.
 - **Páginas que no se indexan.** El panel de administración, el carrito, el checkout, la confirmación, las butacas, el inicio de sesión, el registro, las páginas «Próximamente» y la 404 llevan `noindex`.
-- **`robots.txt` y `sitemap.xml`.** El sitemap lista las páginas públicas y las 20 fichas de películas, con la dirección del sitio publicado.
+- **`robots.txt` y `sitemap.xml`.** El sitemap lista las páginas públicas y las 20 fichas de películas del seed, con la dirección del sitio publicado. Es un archivo fijo: las películas que se agregan desde el panel no aparecen en él.
 - **Vista previa al compartir.** `index.html` tiene etiquetas Open Graph con título, descripción e imagen, y el color del sitio (`theme-color`).
 - **HTML semántico.** Se usan `<header>`, `<nav>`, `<main>`, `<footer>`, `<section>` y `<article>`, con una jerarquía de títulos sin saltos.
 - **Texto alternativo en las imágenes**, **diseño adaptable** e **idioma declarado** (`<html lang="es">`).
@@ -141,15 +141,16 @@ El panel de administración usa un único servicio genérico (`servicios/admin.j
 - Etiquetas en todos los campos, errores asociados con `aria-describedby` y anunciados a los lectores de pantalla.
 - Navegación completa con teclado y foco en el primer error de los formularios.
 - Nombres accesibles que incluyen el texto visible, y avisos que indican cuándo un enlace abre una pestaña nueva.
-- Revisado con axe-core: ninguna falla en las pantallas del sitio.
+- Revisado con axe-core: ninguna falla en las pantallas del sitio ni en las del panel de administración, incluidas sus ventanas con formularios.
+- Los botones y avisos de las bibliotecas (menú en celular, cerrar avisos y ventanas) tienen su nombre accesible en español.
 
 ## Decisiones y límites conocidos
 
 - **Servidor propio completo:** todo sale y se guarda en la base de datos: películas, sucursales, Candy Bar, funciones, butacas, inicio de sesión, registro, órdenes y el contenido que carga el administrador. El pago es una simulación: no se cobra nada ni se guardan datos de tarjeta.
 - **Quién es administrador lo decide el servidor.** El sitio solo muestra el panel si la cuenta tiene rol `admin`, por comodidad; los permisos de verdad los controla el backend, que rechaza con 403 cualquier alta, cambio o baja de una cuenta que no sea de administrador.
-- **Lo que el panel no hace:** no edita el reparto de las películas, no cambia el identificador (`slug`) una vez creado, no lista las funciones que ya empezaron y no administra usuarios ni órdenes. Al crear una película se manda un nombre de póster provisorio y la imagen real se sube enseguida; si esa subida falla, la película queda creada y se edita para volver a subir la imagen.
+- **Lo que el panel no hace:** no edita el reparto de las películas (viene del seed o de la API), no cambia el identificador (`slug`) una vez creado, no lista las funciones que ya empezaron y no administra usuarios ni órdenes. Al crear una película se manda un nombre de póster provisorio y la imagen real se sube enseguida; si esa subida falla, la película queda creada y se edita para volver a subir la imagen.
 - **La sesión vive en la memoria de la página.** El token no se guarda en el navegador (ni en `localStorage`), así que al recargar la página hay que volver a iniciar sesión. Es una decisión a propósito: no deja una credencial al alcance de cualquier script de la página. El carrito funciona igual.
-- **Butacas ocupadas:** el mapa muestra lo que estaba vendido al abrir la página. Si otra persona compra una butaca mientras tanto, el servidor lo rechaza al confirmar la compra y el sitio avisa que hay que elegir otras. El reparto de la ficha sigue siendo local.
+- **Butacas ocupadas:** el mapa muestra lo que estaba vendido al abrir la página. Si otra persona compra una butaca mientras tanto, el servidor lo rechaza al confirmar la compra y el sitio avisa que hay que elegir otras.
 - **El sitio publicado en Vercel** necesita el backend publicado en internet: mientras el backend corra solo en una computadora, ahí se ve el aviso «No pudimos cargar Cine Tucumán».
 - **La clave de TMDB** queda visible en el navegador mientras la API se consulte desde el frontend.
 - **El reproductor de YouTube** escribe sus propios avisos en la consola al reproducir el tráiler; no son del sitio.

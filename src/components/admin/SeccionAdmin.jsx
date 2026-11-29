@@ -157,9 +157,16 @@ const SeccionAdmin = ({ configuracion }) => {
         />
       )}
 
-      <Modal show={modal !== null} onHide={cerrarModal} size="lg" backdrop="static" scrollable>
+      <Modal
+        show={modal !== null}
+        onHide={cerrarModal}
+        size="lg"
+        backdrop="static"
+        scrollable
+        aria-labelledby="titulo-modal-admin"
+      >
         <Modal.Header closeButton closeLabel="Cerrar">
-          <Modal.Title as="h3" className="h5">
+          <Modal.Title as="h3" id="titulo-modal-admin" className="h5">
             {modal?.fila ? `Editar «${nombreFila(modal.fila)}»` : `Agregar ${singular}`}
           </Modal.Title>
         </Modal.Header>
