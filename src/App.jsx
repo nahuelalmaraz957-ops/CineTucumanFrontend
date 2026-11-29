@@ -1,8 +1,9 @@
 import { lazy, Suspense, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import CargandoPagina from './components/comunes/CargandoPagina.jsx'
 import Layout from './components/layout/Layout.jsx'
 import {
+  RUTA_ADMIN,
   RUTA_BUTACAS,
   RUTA_CANDYBAR,
   RUTA_CARRITO,
@@ -38,6 +39,11 @@ import { obtenerPeliculaDelCarrito } from './utilidades/compra.js'
 
 const Descubrir = lazy(() => import('./pages/Descubrir.jsx'))
 const MisCompras = lazy(() => import('./pages/MisCompras.jsx'))
+const PanelAdmin = lazy(() => import('./pages/admin/PanelAdmin.jsx'))
+const AdminPeliculas = lazy(() => import('./pages/admin/AdminPeliculas.jsx'))
+const AdminFunciones = lazy(() => import('./pages/admin/AdminFunciones.jsx'))
+const AdminSucursales = lazy(() => import('./pages/admin/AdminSucursales.jsx'))
+const AdminProductos = lazy(() => import('./pages/admin/AdminProductos.jsx'))
 
 const App = () => {
   const [carrito, setCarrito] = useState([])
@@ -88,6 +94,20 @@ const App = () => {
             </Suspense>
           }
         />
+        <Route
+          path={RUTA_ADMIN}
+          element={
+            <Suspense fallback={<CargandoPagina />}>
+              <PanelAdmin />
+            </Suspense>
+          }
+        >
+          <Route index element={<Navigate to={`${RUTA_ADMIN}/peliculas`} replace />} />
+          <Route path="peliculas" element={<AdminPeliculas />} />
+          <Route path="funciones" element={<AdminFunciones />} />
+          <Route path="sucursales" element={<AdminSucursales />} />
+          <Route path="productos" element={<AdminProductos />} />
+        </Route>
         <Route path={RUTA_INICIAR_SESION} element={<IniciarSesion />} />
         <Route path={RUTA_RECUPERAR_CONTRASENA} element={<RecuperarContrasena />} />
         <Route path={RUTA_REGISTRO} element={<Registro />} />

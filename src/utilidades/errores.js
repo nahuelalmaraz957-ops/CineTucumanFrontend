@@ -14,6 +14,8 @@ export const describirErrorDelBackend = (fallo) => {
 
   if (!fallo.response) return MENSAJE_SIN_SERVIDOR
 
+  if (fallo.response.status === 413) return 'El archivo pesa más de 5 MB. Elegí una imagen más liviana.'
+
   const mensaje = fallo.response.data?.message
 
   if (typeof mensaje === 'string' && fallo.response.status < 500) return mensaje

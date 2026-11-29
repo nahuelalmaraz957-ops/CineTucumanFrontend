@@ -1,4 +1,5 @@
 import {
+  RUTA_ADMIN,
   RUTA_BUSCADOR,
   RUTA_CANDYBAR,
   RUTA_CARRITO,
@@ -44,6 +45,15 @@ export const accionesNavbar = [
   },
   { etiqueta: 'Comprar entradas', esCompra: true, variante: 'marca', icono: 'entrada' },
 ]
+
+export const accionAdministracion = {
+  etiqueta: 'Administración',
+  ruta: RUTA_ADMIN,
+  variante: 'outline-light',
+  tamano: 'sm',
+  icono: 'claqueta',
+  marcaPaginaActual: true,
+}
 
 export const accionMisCompras = {
   etiqueta: 'Mis compras',
