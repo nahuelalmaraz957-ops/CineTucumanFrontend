@@ -2,6 +2,7 @@ import { RUTA_ADMIN } from './rutas.js'
 
 export const SECCIONES_ADMIN = [
   { ruta: `${RUTA_ADMIN}/peliculas`, etiqueta: 'Películas' },
+  { ruta: `${RUTA_ADMIN}/sucursales`, etiqueta: 'Sucursales' },
   { ruta: `${RUTA_ADMIN}/productos`, etiqueta: 'Productos' },
 ]
 
