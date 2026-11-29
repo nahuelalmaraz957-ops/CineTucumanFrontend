@@ -22,6 +22,7 @@ const TarjetaFuncion = ({ funcion, haEmpezado }) => {
         <Card.Text className="text-body-secondary mb-1">
           {funcion.formato} · {funcion.idioma} · {funcion.sala}
         </Card.Text>
+        <Card.Text className="text-body-secondary mb-1">{funcion.sucursal}</Card.Text>
         <Card.Text className="h5 mb-3">{formatearMoneda(funcion.precio)}</Card.Text>
         {sePuedeElegir ? (
           <Button as={Link} to={rutaButacas(funcion.id)} variant="marca" className="mt-auto">
