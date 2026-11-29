@@ -11,6 +11,7 @@ import {
   RUTA_DESCUBRIR,
   RUTA_FUNCIONES,
   RUTA_INICIAR_SESION,
+  RUTA_MIS_COMPRAS,
   RUTA_PELICULAS,
   RUTA_RECUPERAR_CONTRASENA,
   RUTA_REGISTRO,
@@ -36,6 +37,7 @@ import { agregarProducto, contarArticulos, quitarItem, reemplazarEntrada } from 
 import { obtenerPeliculaDelCarrito } from './utilidades/compra.js'
 
 const Descubrir = lazy(() => import('./pages/Descubrir.jsx'))
+const MisCompras = lazy(() => import('./pages/MisCompras.jsx'))
 
 const App = () => {
   const [carrito, setCarrito] = useState([])
@@ -78,6 +80,14 @@ const App = () => {
         />
         <Route path={RUTA_CHECKOUT} element={<Checkout items={carrito} alConfirmarCompra={vaciarCarrito} />} />
         <Route path={RUTA_CONFIRMACION} element={<Confirmacion />} />
+        <Route
+          path={RUTA_MIS_COMPRAS}
+          element={
+            <Suspense fallback={<CargandoPagina />}>
+              <MisCompras />
+            </Suspense>
+          }
+        />
         <Route path={RUTA_INICIAR_SESION} element={<IniciarSesion />} />
         <Route path={RUTA_RECUPERAR_CONTRASENA} element={<RecuperarContrasena />} />
         <Route path={RUTA_REGISTRO} element={<Registro />} />

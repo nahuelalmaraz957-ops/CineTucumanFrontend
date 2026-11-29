@@ -12,6 +12,7 @@ export const RUTA_SUCURSALES = '/sucursales'
 export const RUTA_DESCUBRIR = '/descubrir'
 export const RUTA_CHECKOUT = '/checkout'
 export const RUTA_CONFIRMACION = '/confirmacion'
+export const RUTA_MIS_COMPRAS = '/mis-compras'
 
 export const rutaFunciones = (idPelicula) => `${RUTA_FUNCIONES}?pelicula=${idPelicula}`
 
