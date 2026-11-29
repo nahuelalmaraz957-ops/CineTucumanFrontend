@@ -35,7 +35,7 @@ const TablaAdmin = ({ descripcion, columnas, filas, nombreFila, alEditar, alElim
               </Button>
               <Button
                 size="sm"
-                variant="outline-danger"
+                variant="danger"
                 disabled={deshabilitada}
                 aria-label={`Eliminar ${nombreFila(fila)}`}
                 onClick={() => alEliminar(fila)}
