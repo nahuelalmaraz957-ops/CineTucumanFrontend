@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { describirErrorDelBackend, esErrorNoEncontrado } from '../utilidades/errores.js'
+import { describirErrorDelBackend, esErrorDeSesion, esErrorNoEncontrado } from '../utilidades/errores.js'
 
-const SIN_RESULTADO = { clave: null, datos: null, error: '', noEncontrado: false }
+const SIN_RESULTADO = { clave: null, datos: null, error: '', noEncontrado: false, sinSesion: false }
 
 export const useSolicitud = (clave, pedir) => {
   const [resultado, setResultado] = useState(SIN_RESULTADO)
@@ -18,7 +18,7 @@ export const useSolicitud = (clave, pedir) => {
       try {
         const datos = await pedirDatos(controlador.signal)
 
-        setResultado({ clave: claveActual, datos, error: '', noEncontrado: false })
+        setResultado({ clave: claveActual, datos, error: '', noEncontrado: false, sinSesion: false })
       } catch (fallo) {
         if (!controlador.signal.aborted) {
           setResultado({
@@ -26,6 +26,7 @@ export const useSolicitud = (clave, pedir) => {
             datos: null,
             error: describirErrorDelBackend(fallo),
             noEncontrado: esErrorNoEncontrado(fallo),
+            sinSesion: esErrorDeSesion(fallo),
           })
         }
       }
@@ -42,6 +43,7 @@ export const useSolicitud = (clave, pedir) => {
     datos: respondio ? resultado.datos : null,
     error: respondio ? resultado.error : '',
     noEncontrado: respondio && resultado.noEncontrado,
+    sinSesion: respondio && resultado.sinSesion,
     cargando: claveActual !== null && !respondio,
     reintentar: () => setIntento((actual) => actual + 1),
   }
