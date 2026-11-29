@@ -25,7 +25,7 @@ Este repositorio es el frontend hecho con React. Retoma el primer trabajo de la 
 
 Hoy el sitio permite:
 
-**Las películas, las sucursales, los productos del Candy Bar, las funciones y las butacas se piden al servidor propio** (el repositorio del backend, hecho con NestJS y PostgreSQL), que tiene que estar encendido. El carrito y la sesión viven en la memoria del navegador, y la compra se guarda como una orden real en el servidor. El pago con tarjeta sigue siendo una simulación: no se cobra nada.
+**Las películas, las sucursales, los productos del Candy Bar, las funciones y las butacas se piden al servidor propio** (el repositorio del backend, hecho con NestJS y PostgreSQL), que tiene que estar encendido. El carrito y la sesión viven en la memoria del navegador, y la compra se guarda como una orden real en el servidor y el administrador puede cargar y editar el contenido desde un panel. El pago con tarjeta sigue siendo una simulación: no se cobra nada.
 
 - **Inicio:** portada con la película principal, películas destacadas, próximos estrenos y cines de Tucumán.
 - **Cartelera** (`/peliculas`): las películas de la base de datos (20 de ejemplo), con buscador por título (sin importar acentos ni mayúsculas) y filtro por estado (en cartelera o próximamente).
@@ -36,6 +36,7 @@ Hoy el sitio permite:
 - **Carrito** (`/carrito`): entradas y productos, que se guardan en la memoria de la página: al recargar el navegador el carrito se vacía. Cada entrada guarda los datos de su función y los números de sus butacas, que la compra real va a enviar al servidor.
 - **Checkout** (`/checkout`) y **confirmación** (`/confirmacion`): hace falta haber iniciado sesión (si no, pide hacerlo y vuelve al checkout). Resumen de la compra y pago con una tarjeta simulada, con validaciones. Al confirmar se crea la orden en el servidor, se vacía el carrito y se muestra su número. Si alguien compró antes una de las butacas, el servidor lo rechaza y el aviso lo explica. No se cobra nada.
 - **Mis compras** (`/mis-compras`): las órdenes de la persona con sesión iniciada, con su estado, sus entradas y sus productos. Se puede cancelar una orden pagada mientras ninguna de sus funciones haya empezado; las butacas quedan libres.
+- **Administración** (`/admin`, solo para cuentas de administrador): panel con cuatro secciones, **películas**, **funciones próximas**, **sucursales** y **productos**. Cada una lista los registros en una tabla y permite agregar, editar y eliminar desde una ventana con formulario. Las películas y las sucursales aceptan subir su póster o su imagen (JPG, PNG o WebP, hasta 5 MB). Los cambios se ven enseguida en el resto del sitio. Si el servidor rechaza algo (por ejemplo, borrar una película que tiene funciones), el motivo se muestra en pantalla.
 - **Sucursales** (`/sucursales`): dirección, imagen, cómo llegar con el mapa y enlaces oficiales de cada cine, desde la base de datos.
 - **Más películas del mundo** (`/descubrir`): películas en cartelera en Argentina y búsqueda por título, con datos de la API pública de TMDB.
 - **Inicio de sesión y registro:** formularios con validaciones que llaman al servidor. Muestran sus errores (por ejemplo, «Ya existe un usuario con ese correo.» o «Correo o contraseña incorrectos.»). Con la sesión iniciada, la barra superior saluda por el nombre y ofrece «Mis compras» y «Cerrar sesión».
@@ -45,7 +46,6 @@ Hoy el sitio permite:
 
 Lo que falta para completar el sistema:
 
-- Panel de administración: películas, funciones, sucursales y productos.
 - Pago real (hoy el pago con tarjeta es una simulación).
 - Perfil del usuario.
 
@@ -112,22 +112,24 @@ VITE_IMAGES_URL=https://image.tmdb.org/t/p/w342
 ```
 src/
   assets/       Imágenes: fotos del reparto y la mascota (los pósters y las fotos de sucursales las sirve el backend)
-  components/   Piezas reutilizables, agrupadas por tema
+  components/   Piezas reutilizables, agrupadas por tema (admin, butacas, carrito, sesión…)
   contextos/    Contextos de React (el catálogo y la sesión)
   datos/        Información fija: rutas y textos
   estilos/      CSS propio
   hooks/        Hooks propios (useFormulario, useCatalogo, useSolicitud y useSesion)
-  pages/        Una página por ruta
+  pages/        Una página por ruta (las del panel están en pages/admin)
   servicios/    Acceso al backend propio (catálogo, funciones, autenticación y órdenes) y a la API de TMDB
   utilidades/   Funciones puras: fechas, formatos, carrito y validaciones
 ```
 
-Las páginas piden los datos a la capa de servicios. `CatalogoProvider` pide al backend las películas, las sucursales y los productos una sola vez al abrir el sitio y los deja disponibles con el hook `useCatalogo`; cada servicio convierte la respuesta de la API al formato que usan los componentes (por ejemplo, el `slug` de una película es su `id` en las direcciones del sitio). Las funciones y las butacas se piden cuando se abre cada página, con el hook `useSolicitud`, que devuelve los datos, el estado de carga y el error, y permite reintentar; la función se pide por su número y la lista, solo con las funciones que todavía no empezaron. La sesión (el token y los datos de la persona) la guarda `SesionProvider` y se usa con el hook `useSesion`; cada llamada que lo necesita envía el token en el encabezado `Authorization`, y si el servidor responde 401 la sesión se cierra y se pide iniciarla de nuevo. Las órdenes se piden y se crean con `servicios/ordenes.js`, que agrupa las entradas por función. La búsqueda de «Más películas del mundo» usa la API de TMDB.
+Las páginas piden los datos a la capa de servicios. `CatalogoProvider` pide al backend las películas, las sucursales y los productos una sola vez al abrir el sitio y los deja disponibles con el hook `useCatalogo`; cada servicio convierte la respuesta de la API al formato que usan los componentes (por ejemplo, el `slug` de una película es su `id` en las direcciones del sitio). Las funciones y las butacas se piden cuando se abre cada página, con el hook `useSolicitud`, que devuelve los datos, el estado de carga y el error, y permite reintentar; la función se pide por su número y la lista, solo con las funciones que todavía no empezaron. La sesión (el token y los datos de la persona) la guarda `SesionProvider` y se usa con el hook `useSesion`; cada llamada que lo necesita envía el token en el encabezado `Authorization`, y si el servidor responde 401 la sesión se cierra y se pide iniciarla de nuevo. Las órdenes se piden y se crean con `servicios/ordenes.js`, que agrupa las entradas por función.
+
+El panel de administración usa un único servicio genérico (`servicios/admin.js`: listar, crear, actualizar, eliminar y subir una imagen de cualquier recurso) y un único componente, `SeccionAdmin`, que arma la tabla, la ventana con el formulario y los avisos. Cada sección (`pages/admin/AdminPeliculas.jsx`, `AdminFunciones.jsx`, `AdminSucursales.jsx` y `AdminProductos.jsx`) solo describe su recurso: las columnas de la tabla, los campos del formulario y cómo convertir lo escrito en lo que espera la API. El panel se carga de forma diferida, así que no pesa en el resto del sitio. La búsqueda de «Más películas del mundo» usa la API de TMDB.
 
 ## Estrategias de SEO
 
 - **Título y descripción únicos por página.** El componente `Seo` escribe `<title>` y `<meta name="description">`, y cambian al navegar. Por eso `index.html` no tiene una descripción fija: quedaría duplicada.
-- **Páginas que no se indexan.** El carrito, el checkout, la confirmación, las butacas, el inicio de sesión, el registro, las páginas «Próximamente» y la 404 llevan `noindex`.
+- **Páginas que no se indexan.** El panel de administración, el carrito, el checkout, la confirmación, las butacas, el inicio de sesión, el registro, las páginas «Próximamente» y la 404 llevan `noindex`.
 - **`robots.txt` y `sitemap.xml`.** El sitemap lista las páginas públicas y las 20 fichas de películas, con la dirección del sitio publicado.
 - **Vista previa al compartir.** `index.html` tiene etiquetas Open Graph con título, descripción e imagen, y el color del sitio (`theme-color`).
 - **HTML semántico.** Se usan `<header>`, `<nav>`, `<main>`, `<footer>`, `<section>` y `<article>`, con una jerarquía de títulos sin saltos.
@@ -143,7 +145,9 @@ Las páginas piden los datos a la capa de servicios. `CatalogoProvider` pide al 
 
 ## Decisiones y límites conocidos
 
-- **Servidor propio casi completo:** las películas, las sucursales, el Candy Bar, las funciones, las butacas, el inicio de sesión, el registro y las órdenes salen y se guardan en la base de datos. Falta el panel de administración. El pago es una simulación: no se cobra nada ni se guardan datos de tarjeta.
+- **Servidor propio completo:** todo sale y se guarda en la base de datos: películas, sucursales, Candy Bar, funciones, butacas, inicio de sesión, registro, órdenes y el contenido que carga el administrador. El pago es una simulación: no se cobra nada ni se guardan datos de tarjeta.
+- **Quién es administrador lo decide el servidor.** El sitio solo muestra el panel si la cuenta tiene rol `admin`, por comodidad; los permisos de verdad los controla el backend, que rechaza con 403 cualquier alta, cambio o baja de una cuenta que no sea de administrador.
+- **Lo que el panel no hace:** no edita el reparto de las películas, no cambia el identificador (`slug`) una vez creado, no lista las funciones que ya empezaron y no administra usuarios ni órdenes. Al crear una película se manda un nombre de póster provisorio y la imagen real se sube enseguida; si esa subida falla, la película queda creada y se edita para volver a subir la imagen.
 - **La sesión vive en la memoria de la página.** El token no se guarda en el navegador (ni en `localStorage`), así que al recargar la página hay que volver a iniciar sesión. Es una decisión a propósito: no deja una credencial al alcance de cualquier script de la página. El carrito funciona igual.
 - **Butacas ocupadas:** el mapa muestra lo que estaba vendido al abrir la página. Si otra persona compra una butaca mientras tanto, el servidor lo rechaza al confirmar la compra y el sitio avisa que hay que elegir otras. El reparto de la ficha sigue siendo local.
 - **El sitio publicado en Vercel** necesita el backend publicado en internet: mientras el backend corra solo en una computadora, ahí se ve el aviso «No pudimos cargar Cine Tucumán».
