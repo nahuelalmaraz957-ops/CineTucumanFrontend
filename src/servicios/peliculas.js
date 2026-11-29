@@ -25,6 +25,7 @@ const adaptarPelicula = (pelicula, hoy) => ({
   estado: calcularEstado({ estado: pelicula.estado, fechaEstreno: pelicula.fechaEstreno ?? undefined }, hoy),
   destacada: pelicula.destacada,
   generos: pelicula.generos,
+  reparto: pelicula.reparto.map((actor) => ({ nombre: actor.nombre, foto: actor.fotoUrl ?? undefined })),
   duracionMinutos: pelicula.duracionMinutos ?? undefined,
   clasificacion: pelicula.clasificacion ?? undefined,
   fechaEstreno: pelicula.fechaEstreno ?? undefined,
