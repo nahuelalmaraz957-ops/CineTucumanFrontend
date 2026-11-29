@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import CargandoPagina from './components/comunes/CargandoPagina.jsx'
 import Layout from './components/layout/Layout.jsx'
 import {
+  RUTA_ADMIN,
   RUTA_BUTACAS,
   RUTA_CANDYBAR,
   RUTA_CARRITO,
@@ -11,6 +12,7 @@ import {
   RUTA_DESCUBRIR,
   RUTA_FUNCIONES,
   RUTA_INICIAR_SESION,
+  RUTA_MIS_COMPRAS,
   RUTA_PELICULAS,
   RUTA_RECUPERAR_CONTRASENA,
   RUTA_REGISTRO,
@@ -32,41 +34,19 @@ import RecuperarContrasena from './pages/RecuperarContrasena.jsx'
 import Registro from './pages/Registro.jsx'
 import Sucursales from './pages/Sucursales.jsx'
 import Terminos from './pages/Terminos.jsx'
-import { obtenerFuncion } from './servicios/funciones.js'
-import {
-  TIPO_ENTRADA,
-  agregarProducto,
-  contarArticulos,
-  guardarCarrito,
-  leerCarrito,
-  quitarItem,
-  reemplazarEntrada,
-} from './utilidades/carrito.js'
+import { agregarProducto, contarArticulos, quitarItem, reemplazarEntrada } from './utilidades/carrito.js'
 import { obtenerPeliculaDelCarrito } from './utilidades/compra.js'
-import { obtenerFechaDeHoy, obtenerHoraActual } from './utilidades/fechas.js'
-import { yaEmpezo } from './utilidades/funciones.js'
 
 const Descubrir = lazy(() => import('./pages/Descubrir.jsx'))
-
-const esEntradaVigente = (item, hoy, hora) => {
-  const funcion = obtenerFuncion(item.idFuncion)
-
-  return funcion !== undefined && !yaEmpezo(funcion, hoy, hora)
-}
-
-const leerCarritoVigente = () => {
-  const hoy = obtenerFechaDeHoy()
-  const hora = obtenerHoraActual()
-
-  return leerCarrito().filter((item) => item.tipo !== TIPO_ENTRADA || esEntradaVigente(item, hoy, hora))
-}
+const MisCompras = lazy(() => import('./pages/MisCompras.jsx'))
+const PanelAdmin = lazy(() => import('./pages/admin/PanelAdmin.jsx'))
+const AdminPeliculas = lazy(() => import('./pages/admin/AdminPeliculas.jsx'))
+const AdminFunciones = lazy(() => import('./pages/admin/AdminFunciones.jsx'))
+const AdminSucursales = lazy(() => import('./pages/admin/AdminSucursales.jsx'))
+const AdminProductos = lazy(() => import('./pages/admin/AdminProductos.jsx'))
 
 const App = () => {
-  const [carrito, setCarrito] = useState(leerCarritoVigente)
-
-  useEffect(() => {
-    guardarCarrito(carrito)
-  }, [carrito])
+  const [carrito, setCarrito] = useState([])
 
   const agregarEntrada = (entrada) => setCarrito((actual) => reemplazarEntrada(actual, entrada))
   const agregarProductoAlCarrito = (producto) => setCarrito((actual) => agregarProducto(actual, producto))
@@ -106,6 +86,28 @@ const App = () => {
         />
         <Route path={RUTA_CHECKOUT} element={<Checkout items={carrito} alConfirmarCompra={vaciarCarrito} />} />
         <Route path={RUTA_CONFIRMACION} element={<Confirmacion />} />
+        <Route
+          path={RUTA_MIS_COMPRAS}
+          element={
+            <Suspense fallback={<CargandoPagina />}>
+              <MisCompras />
+            </Suspense>
+          }
+        />
+        <Route
+          path={RUTA_ADMIN}
+          element={
+            <Suspense fallback={<CargandoPagina />}>
+              <PanelAdmin />
+            </Suspense>
+          }
+        >
+          <Route index element={<Navigate to={`${RUTA_ADMIN}/peliculas`} replace />} />
+          <Route path="peliculas" element={<AdminPeliculas />} />
+          <Route path="funciones" element={<AdminFunciones />} />
+          <Route path="sucursales" element={<AdminSucursales />} />
+          <Route path="productos" element={<AdminProductos />} />
+        </Route>
         <Route path={RUTA_INICIAR_SESION} element={<IniciarSesion />} />
         <Route path={RUTA_RECUPERAR_CONTRASENA} element={<RecuperarContrasena />} />
         <Route path={RUTA_REGISTRO} element={<Registro />} />

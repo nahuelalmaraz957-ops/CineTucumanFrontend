@@ -1,10 +1,12 @@
 import {
+  RUTA_ADMIN,
   RUTA_BUSCADOR,
   RUTA_CANDYBAR,
   RUTA_CARRITO,
   RUTA_DESCUBRIR,
   RUTA_INICIAR_SESION,
   RUTA_INICIO,
+  RUTA_MIS_COMPRAS,
   RUTA_PELICULAS,
   RUTA_SUCURSALES,
 } from './rutas.js'
@@ -43,6 +45,24 @@ export const accionesNavbar = [
   },
   { etiqueta: 'Comprar entradas', esCompra: true, variante: 'marca', icono: 'entrada' },
 ]
+
+export const accionAdministracion = {
+  etiqueta: 'Administración',
+  ruta: RUTA_ADMIN,
+  variante: 'outline-light',
+  tamano: 'sm',
+  icono: 'claqueta',
+  marcaPaginaActual: true,
+}
+
+export const accionMisCompras = {
+  etiqueta: 'Mis compras',
+  ruta: RUTA_MIS_COMPRAS,
+  variante: 'outline-light',
+  tamano: 'sm',
+  icono: 'entrada',
+  marcaPaginaActual: true,
+}
 
 export const columnasFooter = [
   {

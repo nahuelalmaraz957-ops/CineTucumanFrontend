@@ -22,6 +22,7 @@ const TarjetaProducto = ({ producto, cantidadEnCarrito, alAgregar }) => {
       id: crearIdProducto(producto.id),
       tipo: TIPO_CANDYBAR,
       idProducto: producto.id,
+      productoId: producto.productoId,
       nombre: producto.nombre,
       precioUnitario: producto.precio,
       cantidad,

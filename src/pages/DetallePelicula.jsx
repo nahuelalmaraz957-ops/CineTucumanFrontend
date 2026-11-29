@@ -5,8 +5,9 @@ import TrailerYoutube from '../components/peliculas/TrailerYoutube.jsx'
 import Seo from '../components/seo/Seo.jsx'
 import { ESTADO_EN_CARTELERA } from '../datos/estados.js'
 import { rutaFunciones } from '../datos/rutas.js'
-import { obtenerFunciones } from '../servicios/funciones.js'
-import { obtenerDetalle, obtenerPelicula } from '../servicios/peliculas.js'
+import { pedirFunciones } from '../servicios/funciones.js'
+import { useCatalogo } from '../hooks/useCatalogo.js'
+import { useSolicitud } from '../hooks/useSolicitud.js'
 import {
   TEXTO_POR_CONFIRMAR,
   formatearDuracion,
@@ -24,38 +25,37 @@ const obtenerLineaResumen = (pelicula) => {
 
   if (!tieneFichaCompleta(pelicula)) return TEXTO_POR_CONFIRMAR
 
-  return [
-    pelicula.generos.join(' · '),
-    formatearDuracion(pelicula.duracionMinutos),
-    pelicula.clasificacion,
-    pelicula.formato,
-  ].join(' · ')
+  return [pelicula.generos.join(' · '), formatearDuracion(pelicula.duracionMinutos), pelicula.clasificacion].join(' · ')
 }
 
 const DetallePelicula = () => {
   const { idPelicula } = useParams()
+  const { obtenerPelicula, obtenerIdDePelicula } = useCatalogo()
   const pelicula = obtenerPelicula(idPelicula)
+  const estaEnCartelera = pelicula?.estado === ESTADO_EN_CARTELERA
+  const { datos: funciones } = useSolicitud(estaEnCartelera ? `funciones:${idPelicula}` : null, (signal) =>
+    pedirFunciones(pelicula.peliculaId, obtenerIdDePelicula, signal),
+  )
 
   if (pelicula === undefined) return <NoEncontrada />
 
-  const detalle = obtenerDetalle(idPelicula)
-  const estaEnCartelera = pelicula.estado === ESTADO_EN_CARTELERA
-  const tieneFunciones = obtenerFunciones(idPelicula).length > 0
+  const { reparto } = pelicula
+  const noTieneFunciones = funciones !== null && funciones.length === 0
   const fichaTecnica = [
-    { etiqueta: 'Director', valor: detalle?.director ?? TEXTO_POR_CONFIRMAR },
-    { etiqueta: 'Año', valor: detalle?.anio ?? TEXTO_POR_CONFIRMAR },
+    { etiqueta: 'Director', valor: pelicula.director ?? TEXTO_POR_CONFIRMAR },
+    { etiqueta: 'Año', valor: pelicula.anio ?? TEXTO_POR_CONFIRMAR },
     {
       etiqueta: 'Estreno en Argentina',
       valor: pelicula.fechaEstreno ? formatearFechaLarga(pelicula.fechaEstreno) : TEXTO_POR_CONFIRMAR,
     },
-    { etiqueta: 'Origen', valor: detalle?.paisOrigen ?? TEXTO_POR_CONFIRMAR },
+    { etiqueta: 'Origen', valor: pelicula.paisOrigen ?? TEXTO_POR_CONFIRMAR },
   ]
 
   return (
     <Container className="py-4">
       <Seo
         titulo={`${pelicula.titulo} | Cine Tucumán`}
-        descripcion={detalle?.sinopsisCorta ?? `Conocé la ficha de ${pelicula.titulo} en Cine Tucumán.`}
+        descripcion={pelicula.sinopsisCorta ?? `Conocé la ficha de ${pelicula.titulo} en Cine Tucumán.`}
       />
       <Row className="g-4 mb-5">
         <Col xs={8} sm={6} lg={4} className="mx-auto mx-lg-0">
@@ -68,14 +68,14 @@ const DetallePelicula = () => {
             {formatearEstado(pelicula.estado)}
           </Badge>
           <h1>{pelicula.titulo}</h1>
-          {detalle && <p className="text-body-secondary">{detalle.tituloOriginal}</p>}
+          {pelicula.tituloOriginal && <p className="text-body-secondary">{pelicula.tituloOriginal}</p>}
           <p className="lead">{obtenerLineaResumen(pelicula)}</p>
-          {estaEnCartelera && tieneFunciones && (
+          {estaEnCartelera && !noTieneFunciones && (
             <Button as={Link} to={rutaFunciones(pelicula.id)} variant="marca" size="lg">
               Ver funciones
             </Button>
           )}
-          {estaEnCartelera && !tieneFunciones && (
+          {estaEnCartelera && noTieneFunciones && (
             <p className="text-body-secondary" role="status">
               Todavía no hay funciones para esta película.
             </p>
@@ -86,7 +86,7 @@ const DetallePelicula = () => {
         <h2 id="titulo-sinopsis" className="mb-3">
           Sinopsis
         </h2>
-        <p>{detalle?.sinopsis ?? TEXTO_POR_CONFIRMAR}</p>
+        <p>{pelicula.sinopsis ?? TEXTO_POR_CONFIRMAR}</p>
       </section>
       <section className="mb-5" aria-labelledby="titulo-ficha-tecnica">
         <h2 id="titulo-ficha-tecnica" className="mb-3">
@@ -101,16 +101,22 @@ const DetallePelicula = () => {
           ))}
         </dl>
       </section>
-      {detalle?.reparto && (
+      {reparto.length > 0 && (
         <section className="mb-5" aria-labelledby="titulo-reparto">
           <h2 id="titulo-reparto" className="mb-3">
             Reparto principal
           </h2>
           <Row xs={2} sm={3} lg={6} className="g-3">
-            {detalle.reparto.map((actor) => (
+            {reparto.map((actor) => (
               <Col key={actor.nombre} className="text-center">
                 <Ratio aspectRatio="1x1">
-                  <img className="rounded-circle object-fit-cover" src={actor.foto} alt="" />
+                  {actor.foto ? (
+                    <img className="rounded-circle object-fit-cover" src={actor.foto} alt="" />
+                  ) : (
+                    <div className="rounded-circle bg-secondary d-flex align-items-center justify-content-center fs-1" aria-hidden="true">
+                      {actor.nombre.charAt(0)}
+                    </div>
+                  )}
                 </Ratio>
                 <p className="mt-2 mb-0 small">{actor.nombre}</p>
               </Col>
@@ -118,12 +124,12 @@ const DetallePelicula = () => {
           </Row>
         </section>
       )}
-      {detalle?.idTrailerYoutube && (
+      {pelicula.idTrailerYoutube && (
         <section aria-labelledby="titulo-trailer">
           <h2 id="titulo-trailer" className="mb-3">
             Tráiler oficial
           </h2>
-          <TrailerYoutube idVideo={detalle.idTrailerYoutube} titulo={pelicula.titulo} />
+          <TrailerYoutube idVideo={pelicula.idTrailerYoutube} titulo={pelicula.titulo} />
         </section>
       )}
     </Container>

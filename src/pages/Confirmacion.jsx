@@ -1,15 +1,13 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Alert, Button, Card, Container } from 'react-bootstrap'
 import ResumenCompra from '../components/compra/ResumenCompra.jsx'
 import Seo from '../components/seo/Seo.jsx'
 import { AVISO_SIN_COBRO } from '../datos/pago.js'
-import { RUTA_INICIO, RUTA_PELICULAS } from '../datos/rutas.js'
+import { RUTA_INICIO, RUTA_MIS_COMPRAS, RUTA_PELICULAS } from '../datos/rutas.js'
 import { formatearFechaHora } from '../utilidades/formatos.js'
-import { leerUltimaOrden } from '../utilidades/ordenes.js'
 
 const Confirmacion = () => {
-  const [orden] = useState(leerUltimaOrden)
+  const orden = useLocation().state?.orden
 
   return (
     <Container className="py-4">
@@ -32,7 +30,10 @@ const Confirmacion = () => {
             {AVISO_SIN_COBRO}
           </Alert>
           <div className="d-flex flex-wrap gap-3 mt-4">
-            <Button as={Link} to={RUTA_PELICULAS} variant="marca" size="lg">
+            <Button as={Link} to={RUTA_MIS_COMPRAS} variant="marca" size="lg">
+              Ver mis compras
+            </Button>
+            <Button as={Link} to={RUTA_PELICULAS} variant="outline-light" size="lg">
               Volver a la cartelera
             </Button>
             <Button as={Link} to={RUTA_INICIO} variant="outline-light" size="lg">

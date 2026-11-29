@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { Col, Container, Row } from 'react-bootstrap'
+import { Alert, Button, Col, Container, Row } from 'react-bootstrap'
 import MapaButacas from '../components/butacas/MapaButacas.jsx'
 import ResumenButacas from '../components/butacas/ResumenButacas.jsx'
+import CargandoPagina from '../components/comunes/CargandoPagina.jsx'
 import Seo from '../components/seo/Seo.jsx'
 import { MAXIMO_BUTACAS } from '../datos/butacas.js'
 import { ESTADO_FUNCION_AGOTADA } from '../datos/estados.js'
 import { RUTA_CANDYBAR, RUTA_PELICULAS } from '../datos/rutas.js'
-import { obtenerButacasOcupadas, obtenerFuncion } from '../servicios/funciones.js'
-import { obtenerPelicula } from '../servicios/peliculas.js'
+import { pedirButacas, pedirFuncion } from '../servicios/funciones.js'
+import { useCatalogo } from '../hooks/useCatalogo.js'
+import { useSolicitud } from '../hooks/useSolicitud.js'
 import { TIPO_ENTRADA } from '../utilidades/carrito.js'
 import { obtenerFechaDeHoy, obtenerHoraActual } from '../utilidades/fechas.js'
 import { yaEmpezo } from '../utilidades/funciones.js'
@@ -17,18 +19,46 @@ import NoEncontrada from './NoEncontrada.jsx'
 const Butacas = ({ alAgregarEntrada }) => {
   const { idFuncion } = useParams()
   const navigate = useNavigate()
-  const { registrarButacas } = useOutletContext()
+  const { registrarButacas, registrarPelicula } = useOutletContext()
+  const { obtenerPelicula, obtenerIdDePelicula } = useCatalogo()
+  const [seleccionadas, setSeleccionadas] = useState([])
+  const { datos, error, noEncontrado, cargando, reintentar } = useSolicitud(`butacas:${idFuncion}`, async (signal) => {
+    const [funcion, butacas] = await Promise.all([
+      pedirFuncion(idFuncion, obtenerIdDePelicula, signal),
+      pedirButacas(idFuncion, signal),
+    ])
+
+    return { funcion, butacas }
+  })
+  const funcion = datos?.funcion
+  const idPelicula = funcion?.peliculaId
 
   useEffect(() => {
     return () => registrarButacas(0)
   }, [registrarButacas])
-  const [seleccionadas, setSeleccionadas] = useState([])
-  const funcion = obtenerFuncion(idFuncion)
 
-  if (funcion === undefined) return <NoEncontrada />
+  useEffect(() => {
+    if (idPelicula) registrarPelicula(idPelicula)
+  }, [idPelicula, registrarPelicula])
+
+  if (noEncontrado) return <NoEncontrada />
+
+  if (cargando) return <CargandoPagina />
+
+  if (error) {
+    return (
+      <Container className="py-4">
+        <Alert variant="danger" role="alert">
+          <p>{error}</p>
+          <Button variant="marca" onClick={reintentar}>
+            Reintentar
+          </Button>
+        </Alert>
+      </Container>
+    )
+  }
 
   const pelicula = obtenerPelicula(funcion.peliculaId)
-  const ocupadas = obtenerButacasOcupadas(funcion.id)
   const alcanzoMaximo = seleccionadas.length === MAXIMO_BUTACAS
   const haEmpezado = yaEmpezo(funcion, obtenerFechaDeHoy(), obtenerHoraActual())
 
@@ -42,13 +72,26 @@ const Butacas = ({ alAgregarEntrada }) => {
   }
 
   const agregarAlCarrito = () => {
+    const elegidas = datos.butacas
+      .filter((butaca) => seleccionadas.includes(butaca.codigo))
+      .sort((primera, segunda) => primera.codigo.localeCompare(segunda.codigo))
+
     alAgregarEntrada({
       id: `${TIPO_ENTRADA}:${funcion.id}`,
       tipo: TIPO_ENTRADA,
       idFuncion: funcion.id,
-      butacas: [...seleccionadas].sort(),
+      funcionId: funcion.funcionId,
+      idPelicula: funcion.peliculaId,
+      sucursal: funcion.sucursal,
+      fecha: funcion.fecha,
+      horario: funcion.horario,
+      sala: funcion.sala,
+      formato: funcion.formato,
+      idioma: funcion.idioma,
+      butacas: elegidas.map((butaca) => butaca.codigo),
+      butacaIds: elegidas.map((butaca) => butaca.id),
       precioUnitario: funcion.precio,
-      cantidad: seleccionadas.length,
+      cantidad: elegidas.length,
     })
     navigate(RUTA_CANDYBAR)
   }
@@ -74,7 +117,7 @@ const Butacas = ({ alAgregarEntrada }) => {
       <Row className="g-4">
         <Col xs={12} lg={8}>
           <MapaButacas
-            ocupadas={ocupadas}
+            butacas={datos.butacas}
             seleccionadas={seleccionadas}
             alcanzoMaximo={alcanzoMaximo}
             estaBloqueado={haEmpezado}

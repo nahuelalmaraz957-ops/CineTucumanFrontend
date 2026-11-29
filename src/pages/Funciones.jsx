@@ -1,22 +1,27 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Button, Col, Container, Row } from 'react-bootstrap'
+import { Alert, Button, Col, Container, Row, Spinner } from 'react-bootstrap'
 import FiltrosFunciones from '../components/funciones/FiltrosFunciones.jsx'
 import TarjetaFuncion from '../components/funciones/TarjetaFuncion.jsx'
 import Seo from '../components/seo/Seo.jsx'
 import { FORMATO_TODOS } from '../datos/filtros.js'
 import { RUTA_PELICULAS } from '../datos/rutas.js'
-import { obtenerFunciones } from '../servicios/funciones.js'
-import { obtenerPelicula } from '../servicios/peliculas.js'
+import { pedirFunciones } from '../servicios/funciones.js'
+import { useCatalogo } from '../hooks/useCatalogo.js'
+import { useSolicitud } from '../hooks/useSolicitud.js'
 import { obtenerFechaDeHoy, obtenerHoraActual } from '../utilidades/fechas.js'
 import { yaEmpezo } from '../utilidades/funciones.js'
 
 const Funciones = () => {
+  const { obtenerPelicula, obtenerIdDePelicula } = useCatalogo()
   const [parametros] = useSearchParams()
   const idPelicula = parametros.get('pelicula')
   const pelicula = obtenerPelicula(idPelicula)
   const sinPelicula = pelicula === undefined
-  const funcionesDePelicula = sinPelicula ? [] : obtenerFunciones(idPelicula)
+  const { datos, error, cargando, reintentar } = useSolicitud(sinPelicula ? null : `funciones:${idPelicula}`, (signal) =>
+    pedirFunciones(pelicula.peliculaId, obtenerIdDePelicula, signal),
+  )
+  const funcionesDePelicula = datos ?? []
   const fechas = [...new Set(funcionesDePelicula.map((funcion) => funcion.fecha))]
 
   const [fechaElegida, setFechaElegida] = useState('')
@@ -46,6 +51,19 @@ const Funciones = () => {
             Ver cartelera
           </Button>
         </div>
+      ) : cargando ? (
+        <div className="text-center py-5">
+          <Spinner animation="border" role="status">
+            <span className="visually-hidden">Cargando las funciones…</span>
+          </Spinner>
+        </div>
+      ) : error ? (
+        <Alert variant="danger" role="alert">
+          <p>{error}</p>
+          <Button variant="marca" onClick={reintentar}>
+            Reintentar
+          </Button>
+        </Alert>
       ) : fechas.length === 0 ? (
         <p className="text-center text-body-secondary py-5" role="status">
           Todavía no hay funciones para esta película.

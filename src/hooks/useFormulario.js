@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { hayErrores, revalidarCamposConError, validarCampos } from '../utilidades/validaciones.js'
 
-const useFormulario = (valoresIniciales, reglas, { filtros = {}, alEnviarValido } = {}) => {
+const useFormulario = (valoresIniciales, reglas, { filtros = {}, alEnviarValido, limpiarAlEnviar = true } = {}) => {
   const [valores, setValores] = useState(valoresIniciales)
   const [errores, setErrores] = useState({})
   const [exito, setExito] = useState(false)
@@ -30,11 +30,13 @@ const useFormulario = (valoresIniciales, reglas, { filtros = {}, alEnviarValido 
       return
     }
 
-    setValores(valoresIniciales)
-    setErrores({})
-    setExito(true)
+    if (limpiarAlEnviar) {
+      setValores(valoresIniciales)
+      setErrores({})
+      setExito(true)
+    }
 
-    if (alEnviarValido) alEnviarValido()
+    if (alEnviarValido) alEnviarValido(valores)
   }
 
   return { valores, errores, exito, cambiarValor, enviar }

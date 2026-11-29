@@ -4,15 +4,26 @@ import { Badge, Button, Container, Nav, Navbar as NavbarBootstrap } from 'react-
 import Icono from '../comunes/Icono.jsx'
 import pochoclinMini from '../../assets/imagenes/marca/pochoclin-mini.png'
 import { AVISO_CAMBIAR_FUNCION, AVISO_ELEGIR_PELICULA } from '../../datos/avisos.js'
-import { accionesNavbar, enlacesNavbar } from '../../datos/navegacion.js'
+import { accionAdministracion, accionesNavbar, accionMisCompras, enlacesNavbar } from '../../datos/navegacion.js'
 import { RUTA_INICIO, rutaFunciones } from '../../datos/rutas.js'
+import { useSesion } from '../../hooks/useSesion.js'
+import { esAdministrador } from '../../utilidades/sesion.js'
 import '../../estilos/Navbar.css'
 
 const Navbar = ({ cantidadEnCarrito, idPeliculaEnJuego, butacasElegidas, alComprar }) => {
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const { usuario, cerrarSesion } = useSesion()
 
   const cerrarMenu = () => setMenuAbierto(false)
+  const accionesPublicas = accionesNavbar.filter((accion) => !accion.marcaPaginaActual)
+  const accionesDeSesion = esAdministrador(usuario) ? [accionAdministracion, accionMisCompras] : [accionMisCompras]
+  const acciones = usuario ? [...accionesDeSesion, ...accionesPublicas] : accionesNavbar
   const etiquetaDelCarrito = `Carrito ${cantidadEnCarrito} ${cantidadEnCarrito === 1 ? 'artículo' : 'artículos'}`
+
+  const salir = () => {
+    cerrarMenu()
+    cerrarSesion()
+  }
 
   const abrirAvisoDeCompra = (tipo) => () => {
     cerrarMenu()
@@ -51,7 +62,7 @@ const Navbar = ({ cantidadEnCarrito, idPeliculaEnJuego, butacasElegidas, alCompr
             <img src={pochoclinMini} alt="" width="40" height="40" />
             Cine Tucumán
           </NavbarBootstrap.Brand>
-          <NavbarBootstrap.Toggle aria-controls="navbarMain" aria-label="Abrir menú de navegación" />
+          <NavbarBootstrap.Toggle aria-controls="navbarMain" label="Abrir menú de navegación" />
           <NavbarBootstrap.Collapse id="navbarMain">
             <Nav className="me-xl-auto mb-2 mb-xl-0">
               {enlacesNavbar.map((enlace) => (
@@ -67,7 +78,15 @@ const Navbar = ({ cantidadEnCarrito, idPeliculaEnJuego, butacasElegidas, alCompr
               ))}
             </Nav>
             <div className="d-flex flex-column flex-xl-row align-items-xl-center gap-2 gap-xl-3">
-              {accionesNavbar.map((accion) => (
+              {usuario && (
+                <>
+                  <span className="small text-body-secondary align-self-xl-center">Hola, {usuario.nombre}</span>
+                  <Button variant="outline-light" size="sm" onClick={salir}>
+                    <Icono nombre="usuario" tamano={18} /> Cerrar sesión
+                  </Button>
+                </>
+              )}
+              {acciones.map((accion) => (
                 <Button
                   key={accion.etiqueta}
                   {...obtenerPropsAccion(accion)}

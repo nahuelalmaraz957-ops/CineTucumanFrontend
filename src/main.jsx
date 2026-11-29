@@ -4,11 +4,17 @@ import { BrowserRouter } from 'react-router-dom'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './index.css'
 import App from './App.jsx'
+import CatalogoProvider from './components/catalogo/CatalogoProvider.jsx'
+import SesionProvider from './components/sesion/SesionProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <SesionProvider>
+        <CatalogoProvider>
+          <App />
+        </CatalogoProvider>
+      </SesionProvider>
     </BrowserRouter>
   </StrictMode>,
 )
