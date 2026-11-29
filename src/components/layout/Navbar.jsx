@@ -6,13 +6,21 @@ import pochoclinMini from '../../assets/imagenes/marca/pochoclin-mini.png'
 import { AVISO_CAMBIAR_FUNCION, AVISO_ELEGIR_PELICULA } from '../../datos/avisos.js'
 import { accionesNavbar, enlacesNavbar } from '../../datos/navegacion.js'
 import { RUTA_INICIO, rutaFunciones } from '../../datos/rutas.js'
+import { useSesion } from '../../hooks/useSesion.js'
 import '../../estilos/Navbar.css'
 
 const Navbar = ({ cantidadEnCarrito, idPeliculaEnJuego, butacasElegidas, alComprar }) => {
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const { usuario, cerrarSesion } = useSesion()
 
   const cerrarMenu = () => setMenuAbierto(false)
+  const acciones = usuario ? accionesNavbar.filter((accion) => !accion.marcaPaginaActual) : accionesNavbar
   const etiquetaDelCarrito = `Carrito ${cantidadEnCarrito} ${cantidadEnCarrito === 1 ? 'artículo' : 'artículos'}`
+
+  const salir = () => {
+    cerrarMenu()
+    cerrarSesion()
+  }
 
   const abrirAvisoDeCompra = (tipo) => () => {
     cerrarMenu()
@@ -67,7 +75,15 @@ const Navbar = ({ cantidadEnCarrito, idPeliculaEnJuego, butacasElegidas, alCompr
               ))}
             </Nav>
             <div className="d-flex flex-column flex-xl-row align-items-xl-center gap-2 gap-xl-3">
-              {accionesNavbar.map((accion) => (
+              {usuario && (
+                <>
+                  <span className="small text-body-secondary align-self-xl-center">Hola, {usuario.nombre}</span>
+                  <Button variant="outline-light" size="sm" onClick={salir}>
+                    <Icono nombre="usuario" tamano={18} /> Cerrar sesión
+                  </Button>
+                </>
+              )}
+              {acciones.map((accion) => (
                 <Button
                   key={accion.etiqueta}
                   {...obtenerPropsAccion(accion)}

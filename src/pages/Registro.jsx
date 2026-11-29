@@ -1,11 +1,15 @@
-import { Link } from 'react-router-dom'
-import { Alert, Button, Card, Col, Container, Form, Row } from 'react-bootstrap'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Alert, Button, Card, Col, Container, Form, Row, Spinner } from 'react-bootstrap'
 import CampoFormulario from '../components/formularios/CampoFormulario.jsx'
 import CasillaFormulario from '../components/formularios/CasillaFormulario.jsx'
+import SesionActiva from '../components/sesion/SesionActiva.jsx'
 import Seo from '../components/seo/Seo.jsx'
-import { MENSAJE_SIN_SESION } from '../datos/formularios.js'
-import { RUTA_INICIAR_SESION, RUTA_TERMINOS } from '../datos/rutas.js'
+import { RUTA_INICIAR_SESION, RUTA_INICIO, RUTA_TERMINOS } from '../datos/rutas.js'
 import useFormulario from '../hooks/useFormulario.js'
+import { useSesion } from '../hooks/useSesion.js'
+import { registrarEnBackend } from '../servicios/auth.js'
+import { describirErrorDelBackend } from '../utilidades/errores.js'
 import {
   validarApellido,
   validarConfirmacion,
@@ -34,7 +38,38 @@ const REGLAS = {
 }
 
 const Registro = () => {
-  const { valores, errores, exito, cambiarValor, enviar } = useFormulario(VALORES_INICIALES, REGLAS)
+  const navigate = useNavigate()
+  const ubicacion = useLocation()
+  const { usuario, iniciarSesion } = useSesion()
+  const [error, setError] = useState('')
+  const [estaEnviando, setEstaEnviando] = useState(false)
+
+  const crearCuenta = async (datos) => {
+    setError('')
+    setEstaEnviando(true)
+
+    try {
+      const sesion = await registrarEnBackend({
+        nombre: datos.nombre.trim(),
+        apellido: datos.apellido.trim(),
+        correo: datos.correo.trim(),
+        contrasena: datos.contrasena,
+      })
+
+      iniciarSesion(sesion.token, sesion.usuario)
+      navigate(ubicacion.state?.desde ?? RUTA_INICIO, { replace: true })
+    } catch (fallo) {
+      setError(describirErrorDelBackend(fallo))
+      setEstaEnviando(false)
+    }
+  }
+
+  const { valores, errores, cambiarValor, enviar } = useFormulario(VALORES_INICIALES, REGLAS, {
+    alEnviarValido: crearCuenta,
+    limpiarAlEnviar: false,
+  })
+
+  if (usuario) return <SesionActiva />
 
   return (
     <Container className="py-5">
@@ -114,13 +149,19 @@ const Registro = () => {
                     <span className="visually-hidden"> (se abre en una pestaña nueva)</span>
                   </a>
                 </CasillaFormulario>
-                {exito && (
-                  <Alert variant="secondary" role="status">
-                    {MENSAJE_SIN_SESION}
+                {error && (
+                  <Alert variant="danger" role="alert">
+                    {error}
                   </Alert>
                 )}
-                <Button type="submit" variant="marca" size="lg" className="w-100">
-                  Crear cuenta
+                <Button type="submit" variant="marca" size="lg" className="w-100" disabled={estaEnviando}>
+                  {estaEnviando ? (
+                    <>
+                      <Spinner animation="border" size="sm" role="status" aria-hidden="true" /> Creando la cuenta…
+                    </>
+                  ) : (
+                    'Crear cuenta'
+                  )}
                 </Button>
               </Form>
               <p className="text-center mt-4 mb-0">
