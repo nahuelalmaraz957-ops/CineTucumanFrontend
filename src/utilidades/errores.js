@@ -25,6 +25,8 @@ export const describirErrorDelBackend = (fallo) => {
   return MENSAJE_INESPERADO
 }
 
+export const esErrorDeSesion = (fallo) => axios.isAxiosError(fallo) && fallo.response?.status === 401
+
 export const esErrorNoEncontrado = (fallo) =>
   axios.isAxiosError(fallo) && [400, 404].includes(fallo.response?.status)
 

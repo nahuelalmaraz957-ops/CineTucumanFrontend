@@ -21,6 +21,23 @@ export const avisarErrorDeApi = async (mensaje) => {
   return resultado.isConfirmed
 }
 
+export const confirmarAccion = async ({ titulo, texto, confirmar, cancelar }) => {
+  const resultado = await Swal.fire({
+    ...OPCIONES_BASE,
+    icon: 'question',
+    title: titulo,
+    text: texto,
+    showCancelButton: true,
+    confirmButtonText: confirmar,
+    cancelButtonText: cancelar,
+  })
+
+  return resultado.isConfirmed
+}
+
+export const avisarProblema = (titulo, mensaje) =>
+  Swal.fire({ ...OPCIONES_BASE, icon: 'error', title: titulo, text: mensaje })
+
 export const avisarFaltaConfiguracion = () =>
   Swal.fire({
     ...OPCIONES_BASE,

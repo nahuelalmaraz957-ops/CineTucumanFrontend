@@ -5,6 +5,7 @@ import {
   RUTA_DESCUBRIR,
   RUTA_INICIAR_SESION,
   RUTA_INICIO,
+  RUTA_MIS_COMPRAS,
   RUTA_PELICULAS,
   RUTA_SUCURSALES,
 } from './rutas.js'
@@ -43,6 +44,15 @@ export const accionesNavbar = [
   },
   { etiqueta: 'Comprar entradas', esCompra: true, variante: 'marca', icono: 'entrada' },
 ]
+
+export const accionMisCompras = {
+  etiqueta: 'Mis compras',
+  ruta: RUTA_MIS_COMPRAS,
+  variante: 'outline-light',
+  tamano: 'sm',
+  icono: 'entrada',
+  marcaPaginaActual: true,
+}
 
 export const columnasFooter = [
   {

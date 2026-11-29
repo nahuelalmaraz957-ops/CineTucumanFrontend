@@ -47,6 +47,12 @@ const ETIQUETAS_ESTADO_FUNCION = {
   [ESTADO_FUNCION_AGOTADA]: 'Agotada',
 }
 
+const ETIQUETAS_ESTADO_ORDEN = {
+  pendiente: 'Pendiente',
+  pagada: 'Pagada',
+  cancelada: 'Cancelada',
+}
+
 const FORMATO_MONEDA = new Intl.NumberFormat('es-AR', {
   style: 'currency',
   currency: 'ARS',
@@ -68,6 +74,8 @@ export const formatearFechaConDia = (fechaIso) => FORMATO_FECHA_CON_DIA.format(n
 export const formatearMoneda = (monto) => FORMATO_MONEDA.format(monto)
 
 export const formatearFechaCorta = (fechaIso) => FORMATO_FECHA_CORTA.format(new Date(`${fechaIso}T00:00:00Z`))
+
+export const formatearEstadoOrden = (estado) => ETIQUETAS_ESTADO_ORDEN[estado]
 
 export const formatearEstadoFuncion = (estado) => ETIQUETAS_ESTADO_FUNCION[estado]
 
