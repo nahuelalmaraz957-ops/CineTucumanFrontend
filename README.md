@@ -25,15 +25,15 @@ Este repositorio es el frontend hecho con React. Retoma el primer trabajo de la 
 
 Hoy el sitio permite:
 
-**Las películas, las sucursales y los productos del Candy Bar se piden al servidor propio** (el repositorio del backend, hecho con NestJS y PostgreSQL), que tiene que estar encendido. Las funciones, las butacas y el carrito todavía usan datos locales: pasan al servidor en las próximas entregas.
+**Las películas, las sucursales, los productos del Candy Bar, las funciones y las butacas se piden al servidor propio** (el repositorio del backend, hecho con NestJS y PostgreSQL), que tiene que estar encendido. El carrito vive en la memoria del navegador y el pago sigue siendo una simulación: la compra real llega en la próxima entrega.
 
 - **Inicio:** portada con la película principal, películas destacadas, próximos estrenos y cines de Tucumán.
 - **Cartelera** (`/peliculas`): las películas de la base de datos (20 de ejemplo), con buscador por título (sin importar acentos ni mayúsculas) y filtro por estado (en cartelera o próximamente).
 - **Ficha de cada película** (`/peliculas/:idPelicula`, con el `slug` de la película): sinopsis, ficha técnica, reparto y tráiler, que se carga recién al tocar «Reproducir tráiler». Donde falta un dato se muestra «Por confirmar».
-- **Funciones** (`/funciones?pelicula=…`): los próximos 7 días, con filtros por fecha y formato. Las funciones que ya empezaron se marcan y no se pueden comprar.
-- **Butacas** (`/butacas/:idFuncion`): mapa de la sala, hasta 6 butacas por compra, butacas accesibles y confirmación antes de salir si ya se eligieron.
+- **Funciones** (`/funciones?pelicula=…`): las próximas funciones de la película que hay en la base de datos, con su sucursal, su sala y su precio, y filtros por fecha y formato. Las funciones agotadas o que ya empezaron se marcan y no se pueden comprar.
+- **Butacas** (`/butacas/:idFuncion`): mapa de la sala con las butacas que el servidor ya vendió (marcadas con ×), hasta 6 butacas por compra, butacas accesibles y confirmación antes de salir si ya se eligieron. Si la función no existe se muestra la página «no encontrada».
 - **Candy Bar** (`/candybar`): los productos activos de la base de datos, en un paso opcional entre las butacas y el carrito, con hasta 10 unidades por producto.
-- **Carrito** (`/carrito`): entradas y productos, que se conservan al recargar porque se guardan en el navegador.
+- **Carrito** (`/carrito`): entradas y productos, que se guardan en la memoria de la página: al recargar el navegador el carrito se vacía. Cada entrada guarda los datos de su función y los números de sus butacas, que la compra real va a enviar al servidor.
 - **Checkout** (`/checkout`) y **confirmación** (`/confirmacion`): resumen de la compra y pago con una tarjeta simulada, con validaciones. Al confirmar se vacía el carrito y se muestra el número de orden. No se cobra nada ni se generan entradas reales.
 - **Sucursales** (`/sucursales`): dirección, imagen, cómo llegar con el mapa y enlaces oficiales de cada cine, desde la base de datos.
 - **Más películas del mundo** (`/descubrir`): películas en cartelera en Argentina y búsqueda por título, con datos de la API pública de TMDB.
@@ -114,15 +114,15 @@ src/
   assets/       Imágenes: fotos del reparto y la mascota (los pósters y las fotos de sucursales las sirve el backend)
   components/   Piezas reutilizables, agrupadas por tema
   contextos/    Contextos de React (el catálogo)
-  datos/        Información fija: funciones de ejemplo, rutas y textos
+  datos/        Información fija: rutas y textos
   estilos/      CSS propio
-  hooks/        Hooks propios (useFormulario y useCatalogo)
+  hooks/        Hooks propios (useFormulario, useCatalogo y useSolicitud)
   pages/        Una página por ruta
   servicios/    Acceso al backend propio y a la API de TMDB
   utilidades/   Funciones puras: fechas, formatos, carrito y validaciones
 ```
 
-Las páginas piden los datos a la capa de servicios. `CatalogoProvider` pide al backend las películas, las sucursales y los productos una sola vez al abrir el sitio y los deja disponibles con el hook `useCatalogo`; cada servicio convierte la respuesta de la API al formato que usan los componentes (por ejemplo, el `slug` de una película es su `id` en las direcciones del sitio). Las funciones y las butacas todavía salen de archivos locales; la búsqueda de «Más películas del mundo» usa la API de TMDB.
+Las páginas piden los datos a la capa de servicios. `CatalogoProvider` pide al backend las películas, las sucursales y los productos una sola vez al abrir el sitio y los deja disponibles con el hook `useCatalogo`; cada servicio convierte la respuesta de la API al formato que usan los componentes (por ejemplo, el `slug` de una película es su `id` en las direcciones del sitio). Las funciones y las butacas se piden cuando se abre cada página, con el hook `useSolicitud`, que devuelve los datos, el estado de carga y el error, y permite reintentar; la función se pide por su número y la lista, solo con las funciones que todavía no empezaron. La búsqueda de «Más películas del mundo» usa la API de TMDB.
 
 ## Estrategias de SEO
 
@@ -143,8 +143,8 @@ Las páginas piden los datos a la capa de servicios. `CatalogoProvider` pide al 
 
 ## Decisiones y límites conocidos
 
-- **Servidor propio parcial:** las películas, las sucursales y el Candy Bar salen de la base de datos. El inicio de sesión y el registro solo validan, y el pago del checkout es una simulación: no se cobra nada ni se guardan datos de tarjeta.
-- **Datos de ejemplo locales:** solo Spider-Man tiene funciones y las butacas ocupadas se simulan según el estado de cada función. El reparto de la ficha también es local, porque la base todavía no lo guarda.
+- **Servidor propio parcial:** las películas, las sucursales, el Candy Bar, las funciones y las butacas salen de la base de datos. El inicio de sesión y el registro solo validan, y el checkout no guarda la compra en el servidor: el pago es una simulación, no se cobra nada ni se guardan datos de tarjeta.
+- **Butacas ocupadas:** el mapa muestra lo que estaba vendido al abrir la página. Si otra persona compra una butaca mientras tanto, el servidor lo va a rechazar al confirmar la compra. El reparto de la ficha sigue siendo local.
 - **El sitio publicado en Vercel** necesita el backend publicado en internet: mientras el backend corra solo en una computadora, ahí se ve el aviso «No pudimos cargar Cine Tucumán».
 - **La clave de TMDB** queda visible en el navegador mientras la API se consulte desde el frontend.
 - **El reproductor de YouTube** escribe sus propios avisos en la consola al reproducir el tráiler; no son del sitio.
