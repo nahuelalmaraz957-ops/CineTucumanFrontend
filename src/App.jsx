@@ -40,6 +40,7 @@ import { obtenerPeliculaDelCarrito } from './utilidades/compra.js'
 const Descubrir = lazy(() => import('./pages/Descubrir.jsx'))
 const MisCompras = lazy(() => import('./pages/MisCompras.jsx'))
 const PanelAdmin = lazy(() => import('./pages/admin/PanelAdmin.jsx'))
+const AdminPeliculas = lazy(() => import('./pages/admin/AdminPeliculas.jsx'))
 const AdminProductos = lazy(() => import('./pages/admin/AdminProductos.jsx'))
 
 const App = () => {
@@ -99,7 +100,8 @@ const App = () => {
             </Suspense>
           }
         >
-          <Route index element={<Navigate to={`${RUTA_ADMIN}/productos`} replace />} />
+          <Route index element={<Navigate to={`${RUTA_ADMIN}/peliculas`} replace />} />
+          <Route path="peliculas" element={<AdminPeliculas />} />
           <Route path="productos" element={<AdminProductos />} />
         </Route>
         <Route path={RUTA_INICIAR_SESION} element={<IniciarSesion />} />
