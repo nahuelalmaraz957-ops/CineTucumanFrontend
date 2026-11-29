@@ -1,5 +1,4 @@
 import { PREFIJO_NUMERO_DE_ORDEN } from '../datos/pago.js'
-import { obtenerFuncion } from '../servicios/funciones.js'
 import { TIPO_CANDYBAR, TIPO_ENTRADA, calcularTotal } from './carrito.js'
 import { obtenerFechaDeHoy, obtenerHoraActual } from './fechas.js'
 import { yaEmpezo } from './funciones.js'
@@ -7,16 +6,16 @@ import { yaEmpezo } from './funciones.js'
 const CLAVE_ULTIMA_ORDEN = 'cine-tucuman:ultima-orden'
 
 const armarEntrada = (item, obtenerPelicula) => {
-  const funcion = obtenerFuncion(item.idFuncion)
-  const pelicula = obtenerPelicula(funcion.peliculaId)
+  const pelicula = obtenerPelicula(item.idPelicula)
 
   return {
     pelicula: pelicula.titulo,
-    fecha: funcion.fecha,
-    horario: funcion.horario,
-    sala: funcion.sala,
-    formato: funcion.formato,
-    idioma: funcion.idioma,
+    fecha: item.fecha,
+    horario: item.horario,
+    sucursal: item.sucursal,
+    sala: item.sala,
+    formato: item.formato,
+    idioma: item.idioma,
     butacas: item.butacas,
     cantidad: item.cantidad,
     precioUnitario: item.precioUnitario,
@@ -49,7 +48,7 @@ export const obtenerEntradasQueYaEmpezaron = (items, obtenerPelicula) => {
   const hora = obtenerHoraActual()
 
   return items
-    .filter((item) => item.tipo === TIPO_ENTRADA && yaEmpezo(obtenerFuncion(item.idFuncion), hoy, hora))
+    .filter((item) => item.tipo === TIPO_ENTRADA && yaEmpezo(item, hoy, hora))
     .map((item) => armarEntrada(item, obtenerPelicula))
 }
 

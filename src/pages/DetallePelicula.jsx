@@ -6,8 +6,9 @@ import Seo from '../components/seo/Seo.jsx'
 import { ESTADO_EN_CARTELERA } from '../datos/estados.js'
 import { repartoPorPelicula } from '../datos/reparto.js'
 import { rutaFunciones } from '../datos/rutas.js'
-import { obtenerFunciones } from '../servicios/funciones.js'
+import { pedirFunciones } from '../servicios/funciones.js'
 import { useCatalogo } from '../hooks/useCatalogo.js'
+import { useSolicitud } from '../hooks/useSolicitud.js'
 import {
   TEXTO_POR_CONFIRMAR,
   formatearDuracion,
@@ -30,14 +31,17 @@ const obtenerLineaResumen = (pelicula) => {
 
 const DetallePelicula = () => {
   const { idPelicula } = useParams()
-  const { obtenerPelicula } = useCatalogo()
+  const { obtenerPelicula, obtenerIdDePelicula } = useCatalogo()
   const pelicula = obtenerPelicula(idPelicula)
+  const estaEnCartelera = pelicula?.estado === ESTADO_EN_CARTELERA
+  const { datos: funciones } = useSolicitud(estaEnCartelera ? `funciones:${idPelicula}` : null, (signal) =>
+    pedirFunciones(pelicula.peliculaId, obtenerIdDePelicula, signal),
+  )
 
   if (pelicula === undefined) return <NoEncontrada />
 
   const reparto = repartoPorPelicula[idPelicula]
-  const estaEnCartelera = pelicula.estado === ESTADO_EN_CARTELERA
-  const tieneFunciones = obtenerFunciones(idPelicula).length > 0
+  const noTieneFunciones = funciones !== null && funciones.length === 0
   const fichaTecnica = [
     { etiqueta: 'Director', valor: pelicula.director ?? TEXTO_POR_CONFIRMAR },
     { etiqueta: 'Año', valor: pelicula.anio ?? TEXTO_POR_CONFIRMAR },
@@ -67,12 +71,12 @@ const DetallePelicula = () => {
           <h1>{pelicula.titulo}</h1>
           {pelicula.tituloOriginal && <p className="text-body-secondary">{pelicula.tituloOriginal}</p>}
           <p className="lead">{obtenerLineaResumen(pelicula)}</p>
-          {estaEnCartelera && tieneFunciones && (
+          {estaEnCartelera && !noTieneFunciones && (
             <Button as={Link} to={rutaFunciones(pelicula.id)} variant="marca" size="lg">
               Ver funciones
             </Button>
           )}
-          {estaEnCartelera && !tieneFunciones && (
+          {estaEnCartelera && noTieneFunciones && (
             <p className="text-body-secondary" role="status">
               Todavía no hay funciones para esta película.
             </p>

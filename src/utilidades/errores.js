@@ -25,6 +25,9 @@ export const describirErrorDelBackend = (fallo) => {
   return MENSAJE_INESPERADO
 }
 
+export const esErrorNoEncontrado = (fallo) =>
+  axios.isAxiosError(fallo) && [400, 404].includes(fallo.response?.status)
+
 export const describirErrorDeApi = (fallo) => {
   if (!axios.isAxiosError(fallo)) return MENSAJE_INESPERADO
 

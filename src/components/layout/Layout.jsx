@@ -14,14 +14,21 @@ const Layout = ({ cantidadEnCarrito, idPeliculaDelCarrito }) => {
   const tipoNavegacion = useNavigationType()
   const [aviso, setAviso] = useState({ ruta: null, tipo: null })
   const [seleccion, setSeleccion] = useState({ ruta: null, cantidad: 0 })
+  const [peliculaRegistrada, setPeliculaRegistrada] = useState({ ruta: null, idPelicula: null })
   const tipoDeAviso = aviso.ruta === ubicacion.pathname ? aviso.tipo : null
   const butacasElegidas = seleccion.ruta === ubicacion.pathname ? seleccion.cantidad : 0
-  const idPeliculaEnJuego = obtenerPeliculaEnJuego(ubicacion, idPeliculaDelCarrito, obtenerPelicula)
+  const peliculaDeLaPagina = peliculaRegistrada.ruta === ubicacion.pathname ? peliculaRegistrada.idPelicula : null
+  const idPeliculaEnJuego = obtenerPeliculaEnJuego(ubicacion, idPeliculaDelCarrito, obtenerPelicula, peliculaDeLaPagina)
 
   const abrirAviso = (tipo) => setAviso({ ruta: ubicacion.pathname, tipo })
   const cerrarAviso = () => setAviso({ ruta: null, tipo: null })
   const registrarButacas = useCallback(
     (cantidad) => setSeleccion({ ruta: ubicacion.pathname, cantidad }),
+    [ubicacion.pathname],
+  )
+
+  const registrarPelicula = useCallback(
+    (idPelicula) => setPeliculaRegistrada({ ruta: ubicacion.pathname, idPelicula }),
     [ubicacion.pathname],
   )
 
@@ -40,7 +47,7 @@ const Layout = ({ cantidadEnCarrito, idPeliculaDelCarrito }) => {
         alComprar={abrirAviso}
       />
       <main key={ubicacion.pathname} className="pagina">
-        <Outlet context={{ abrirAviso, idPeliculaEnJuego, registrarButacas }} />
+        <Outlet context={{ abrirAviso, idPeliculaEnJuego, registrarButacas, registrarPelicula }} />
       </main>
       <Footer />
       <AvisoElegirPelicula visible={tipoDeAviso === AVISO_ELEGIR_PELICULA} alCerrar={cerrarAviso} />

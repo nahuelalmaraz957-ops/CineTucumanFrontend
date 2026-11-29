@@ -1,12 +1,10 @@
 import { Badge, Button, Card } from 'react-bootstrap'
-import { obtenerFuncion } from '../../servicios/funciones.js'
 import { useCatalogo } from '../../hooks/useCatalogo.js'
 import { formatearFechaConDia, formatearMoneda } from '../../utilidades/formatos.js'
 
 const ItemCarrito = ({ item, alQuitar }) => {
   const { obtenerPelicula } = useCatalogo()
-  const funcion = obtenerFuncion(item.idFuncion)
-  const pelicula = obtenerPelicula(funcion.peliculaId)
+  const pelicula = obtenerPelicula(item.idPelicula)
 
   return (
     <Card className="mb-3">
@@ -16,8 +14,8 @@ const ItemCarrito = ({ item, alQuitar }) => {
             {pelicula.titulo}
           </Card.Title>
           <Card.Text className="text-body-secondary mb-2">
-            {formatearFechaConDia(funcion.fecha)} · {funcion.horario} · {funcion.sala} · {funcion.formato} ·{' '}
-            {funcion.idioma}
+            {formatearFechaConDia(item.fecha)} · {item.horario} · {item.sucursal} · {item.sala} · {item.formato} ·{' '}
+            {item.idioma}
           </Card.Text>
           <div className="d-flex flex-wrap gap-2">
             {item.butacas.map((butaca) => (

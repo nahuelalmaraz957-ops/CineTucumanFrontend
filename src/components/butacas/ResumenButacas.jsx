@@ -10,8 +10,8 @@ const ResumenButacas = ({ funcion, pelicula, seleccionadas, alcanzoMaximo, alAgr
           {pelicula.titulo}
         </Card.Title>
         <Card.Text className="text-body-secondary">
-          {formatearFechaConDia(funcion.fecha)} · {funcion.horario} · {funcion.sala} · {funcion.formato} ·{' '}
-          {funcion.idioma}
+          {formatearFechaConDia(funcion.fecha)} · {funcion.horario} · {funcion.sucursal} · {funcion.sala} ·{' '}
+          {funcion.formato} · {funcion.idioma}
         </Card.Text>
         <h3 className="h6 text-uppercase">Butacas elegidas</h3>
         {seleccionadas.length === 0 ? (
