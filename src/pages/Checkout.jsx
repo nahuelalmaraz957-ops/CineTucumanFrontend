@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Alert, Button, Card, Col, Container, Form, Row, Spinner } from 'react-bootstrap'
 import ResumenCompra from '../components/compra/ResumenCompra.jsx'
 import CampoFormulario from '../components/formularios/CampoFormulario.jsx'
+import PedirSesion from '../components/sesion/PedirSesion.jsx'
 import Seo from '../components/seo/Seo.jsx'
 import { AVISO_PAGO_SIMULADO, DURACION_PAGO_SIMULADO } from '../datos/pago.js'
-import { RUTA_CARRITO, RUTA_CONFIRMACION, RUTA_PELICULAS } from '../datos/rutas.js'
+import { RUTA_CARRITO, RUTA_CHECKOUT, RUTA_CONFIRMACION, RUTA_PELICULAS } from '../datos/rutas.js'
 import { useCatalogo } from '../hooks/useCatalogo.js'
 import useFormulario from '../hooks/useFormulario.js'
+import { useSesion } from '../hooks/useSesion.js'
+import { crearOrdenEnBackend } from '../servicios/ordenes.js'
+import { describirErrorDelBackend, esErrorDeSesion } from '../utilidades/errores.js'
 import { filtrarCvv, filtrarNumeroTarjeta, filtrarVencimiento } from '../utilidades/tarjeta.js'
-import { armarResumen, crearOrden, guardarOrden, obtenerEntradasQueYaEmpezaron } from '../utilidades/ordenes.js'
+import { armarResumen, obtenerEntradasQueYaEmpezaron } from '../utilidades/ordenes.js'
 import { validarCvv, validarNumeroTarjeta, validarTitular, validarVencimiento } from '../utilidades/validaciones.js'
 
 const VALORES_INICIALES = { titular: '', numero: '', vencimiento: '', cvv: '' }
@@ -21,17 +25,20 @@ const REGLAS = {
   cvv: (valores) => validarCvv(valores.cvv),
 }
 
+const esperar = (milisegundos) => new Promise((resolver) => setTimeout(resolver, milisegundos))
+
 const FILTROS = { numero: filtrarNumeroTarjeta, vencimiento: filtrarVencimiento, cvv: filtrarCvv }
 
 const Checkout = ({ items, alConfirmarCompra }) => {
   const navigate = useNavigate()
   const { obtenerPelicula } = useCatalogo()
-  const [ordenEnProceso, setOrdenEnProceso] = useState(null)
+  const { usuario, token, cerrarSesion } = useSesion()
+  const [estaProcesando, setEstaProcesando] = useState(false)
+  const [sesionVencida, setSesionVencida] = useState(false)
   const [aviso, setAviso] = useState('')
   const resumen = armarResumen(items, obtenerPelicula)
-  const estaProcesando = ordenEnProceso !== null
 
-  const confirmar = () => {
+  const confirmar = async () => {
     const [empezada] = obtenerEntradasQueYaEmpezaron(items, obtenerPelicula)
 
     if (empezada) {
@@ -42,25 +49,30 @@ const Checkout = ({ items, alConfirmarCompra }) => {
     }
 
     setAviso('')
-    setOrdenEnProceso(crearOrden(resumen))
+    setEstaProcesando(true)
+
+    try {
+      const [orden] = await Promise.all([crearOrdenEnBackend(items, token), esperar(DURACION_PAGO_SIMULADO)])
+
+      alConfirmarCompra()
+      navigate(RUTA_CONFIRMACION, { state: { orden } })
+    } catch (fallo) {
+      if (esErrorDeSesion(fallo)) {
+        setSesionVencida(true)
+        cerrarSesion()
+      } else {
+        setAviso(describirErrorDelBackend(fallo))
+      }
+
+      setEstaProcesando(false)
+    }
   }
 
   const { valores, errores, cambiarValor, enviar } = useFormulario(VALORES_INICIALES, REGLAS, {
     filtros: FILTROS,
     alEnviarValido: confirmar,
+    limpiarAlEnviar: false,
   })
-
-  useEffect(() => {
-    if (ordenEnProceso === null) return undefined
-
-    const temporizador = setTimeout(() => {
-      guardarOrden(ordenEnProceso)
-      alConfirmarCompra()
-      navigate(RUTA_CONFIRMACION)
-    }, DURACION_PAGO_SIMULADO)
-
-    return () => clearTimeout(temporizador)
-  }, [ordenEnProceso, alConfirmarCompra, navigate])
 
   return (
     <Container className="py-4">
@@ -74,6 +86,15 @@ const Checkout = ({ items, alConfirmarCompra }) => {
             Ver cartelera
           </Button>
         </div>
+      ) : !usuario ? (
+        <PedirSesion
+          mensaje={
+            sesionVencida
+              ? 'Tu sesión venció. Iniciá sesión de nuevo para terminar la compra.'
+              : 'Para pagar tenés que iniciar sesión o crear una cuenta.'
+          }
+          desde={RUTA_CHECKOUT}
+        />
       ) : (
         <Row className="g-4">
           <Col lg={6}>

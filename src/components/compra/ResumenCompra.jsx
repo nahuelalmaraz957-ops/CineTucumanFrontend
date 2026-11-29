@@ -4,11 +4,12 @@ const ResumenCompra = ({ resumen }) => {
   return (
     <>
       {resumen.entradas.map((entrada) => (
-        <div key={`${entrada.fecha}-${entrada.horario}`} className="mb-3">
+        <div key={`${entrada.fecha}-${entrada.horario}-${entrada.sala}-${entrada.pelicula}`} className="mb-3">
           <h3 className="h5 mb-1">{entrada.pelicula}</h3>
           <p className="text-body-secondary mb-1">
-            {formatearFechaConDia(entrada.fecha)} · {entrada.horario} · {entrada.sucursal && `${entrada.sucursal} · `}
-            {entrada.sala} · {entrada.formato} · {entrada.idioma}
+            {[formatearFechaConDia(entrada.fecha), entrada.horario, entrada.sucursal, entrada.sala, entrada.formato, entrada.idioma]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
           <p className="mb-1">Butacas: {entrada.butacas.join(', ')}</p>
           <p className="mb-0">
