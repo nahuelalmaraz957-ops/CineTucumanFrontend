@@ -7,8 +7,8 @@ const ResumenCompra = ({ resumen }) => {
         <div key={`${entrada.fecha}-${entrada.horario}`} className="mb-3">
           <h3 className="h5 mb-1">{entrada.pelicula}</h3>
           <p className="text-body-secondary mb-1">
-            {formatearFechaConDia(entrada.fecha)} · {entrada.horario} · {entrada.sala} · {entrada.formato} ·{' '}
-            {entrada.idioma}
+            {formatearFechaConDia(entrada.fecha)} · {entrada.horario} · {entrada.sucursal && `${entrada.sucursal} · `}
+            {entrada.sala} · {entrada.formato} · {entrada.idioma}
           </p>
           <p className="mb-1">Butacas: {entrada.butacas.join(', ')}</p>
           <p className="mb-0">

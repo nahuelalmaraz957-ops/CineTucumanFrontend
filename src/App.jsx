@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import CargandoPagina from './components/comunes/CargandoPagina.jsx'
 import Layout from './components/layout/Layout.jsx'
@@ -32,41 +32,13 @@ import RecuperarContrasena from './pages/RecuperarContrasena.jsx'
 import Registro from './pages/Registro.jsx'
 import Sucursales from './pages/Sucursales.jsx'
 import Terminos from './pages/Terminos.jsx'
-import { obtenerFuncion } from './servicios/funciones.js'
-import {
-  TIPO_ENTRADA,
-  agregarProducto,
-  contarArticulos,
-  guardarCarrito,
-  leerCarrito,
-  quitarItem,
-  reemplazarEntrada,
-} from './utilidades/carrito.js'
+import { agregarProducto, contarArticulos, quitarItem, reemplazarEntrada } from './utilidades/carrito.js'
 import { obtenerPeliculaDelCarrito } from './utilidades/compra.js'
-import { obtenerFechaDeHoy, obtenerHoraActual } from './utilidades/fechas.js'
-import { yaEmpezo } from './utilidades/funciones.js'
 
 const Descubrir = lazy(() => import('./pages/Descubrir.jsx'))
 
-const esEntradaVigente = (item, hoy, hora) => {
-  const funcion = obtenerFuncion(item.idFuncion)
-
-  return funcion !== undefined && !yaEmpezo(funcion, hoy, hora)
-}
-
-const leerCarritoVigente = () => {
-  const hoy = obtenerFechaDeHoy()
-  const hora = obtenerHoraActual()
-
-  return leerCarrito().filter((item) => item.tipo !== TIPO_ENTRADA || esEntradaVigente(item, hoy, hora))
-}
-
 const App = () => {
-  const [carrito, setCarrito] = useState(leerCarritoVigente)
-
-  useEffect(() => {
-    guardarCarrito(carrito)
-  }, [carrito])
+  const [carrito, setCarrito] = useState([])
 
   const agregarEntrada = (entrada) => setCarrito((actual) => reemplazarEntrada(actual, entrada))
   const agregarProductoAlCarrito = (producto) => setCarrito((actual) => agregarProducto(actual, producto))
