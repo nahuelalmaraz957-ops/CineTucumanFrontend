@@ -4,9 +4,10 @@ import { Badge, Button, Container, Nav, Navbar as NavbarBootstrap } from 'react-
 import Icono from '../comunes/Icono.jsx'
 import pochoclinMini from '../../assets/imagenes/marca/pochoclin-mini.png'
 import { AVISO_CAMBIAR_FUNCION, AVISO_ELEGIR_PELICULA } from '../../datos/avisos.js'
-import { accionesNavbar, accionMisCompras, enlacesNavbar } from '../../datos/navegacion.js'
+import { accionAdministracion, accionesNavbar, accionMisCompras, enlacesNavbar } from '../../datos/navegacion.js'
 import { RUTA_INICIO, rutaFunciones } from '../../datos/rutas.js'
 import { useSesion } from '../../hooks/useSesion.js'
+import { esAdministrador } from '../../utilidades/sesion.js'
 import '../../estilos/Navbar.css'
 
 const Navbar = ({ cantidadEnCarrito, idPeliculaEnJuego, butacasElegidas, alComprar }) => {
@@ -15,7 +16,8 @@ const Navbar = ({ cantidadEnCarrito, idPeliculaEnJuego, butacasElegidas, alCompr
 
   const cerrarMenu = () => setMenuAbierto(false)
   const accionesPublicas = accionesNavbar.filter((accion) => !accion.marcaPaginaActual)
-  const acciones = usuario ? [accionMisCompras, ...accionesPublicas] : accionesNavbar
+  const accionesDeSesion = esAdministrador(usuario) ? [accionAdministracion, accionMisCompras] : [accionMisCompras]
+  const acciones = usuario ? [...accionesDeSesion, ...accionesPublicas] : accionesNavbar
   const etiquetaDelCarrito = `Carrito ${cantidadEnCarrito} ${cantidadEnCarrito === 1 ? 'artículo' : 'artículos'}`
 
   const salir = () => {
